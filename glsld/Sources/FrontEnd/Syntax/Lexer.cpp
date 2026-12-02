@@ -102,8 +102,16 @@ namespace glsld {
 
         if (Unicode::IsAsciiDigit(current_char) || (current_char == '.' && Unicode::IsAsciiDigit(Peek()))) {
             const auto begin = position_;
+            const bool is_hexadecimal = current_char == '0' && (Peek() == 'x' || Peek() == 'X');
             Advance();
-            while (position_ < source_.length() && IsIdentifierAlnum(static_cast<unsigned char>(source_[position_]))) {
+            while (position_ < source_.length()) {
+                const auto ch = static_cast<unsigned char>(source_[position_]);
+                const bool is_exponent_sign = !is_hexadecimal && (ch == '+' || ch == '-') && (source_[position_ - 1] == 'e' || source_[position_ - 1] == 'E');
+
+                if (!IsIdentifierAlnum(ch) && !is_exponent_sign) {
+                    break;
+                }
+
                 Advance();
             }
 
