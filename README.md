@@ -14,7 +14,6 @@ glsld is a language server for GLSL, accompanied by a Visual Studio Code extensi
 - Go to definition and workspace-wide reference search
 - Cross-file symbol discovery through include-aware background indexing
 - Shared and per-file preprocessor variants
-- Shader compile groups in the Visual Studio Code extension
 
 Screenshots and detailed setup instructions are available in the [feature examples](Docs/FeatureExamples.md).
 

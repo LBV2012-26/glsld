@@ -23,7 +23,6 @@ import {
 import { LanguageClient, LanguageClientOptions, ServerOptions, TransportKind } from 'vscode-languageclient/node';
 
 import { activateSidebar, getActiveVariants, getShaderConfigs } from './sidebar';
-import { compileWorkspace } from './compile';
 import * as path from 'path';
 import { ShaderConfigProvider } from './shaderConfig';
 import { InstalledServer, ServerManager } from './serverManager';
@@ -348,15 +347,6 @@ export async function activate(context: ExtensionContext) {
 		commands.registerCommand('glsld.applyShaderConfigTemplate', () => shaderConfigProvider.applyTemplate()),
 
 	);
-
-
-	// Register compile-to-SPIR-V command
-	context.subscriptions.push(
-		commands.registerCommand('glsld.compileWorkspace', () => {
-			compileWorkspace();
-		})
-	);
-
 	// Push configuration to server when settings change
 	context.subscriptions.push(
 		workspace.onDidChangeConfiguration(async (e) => {

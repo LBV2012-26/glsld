@@ -31,7 +31,7 @@ async function activateFixture(t, options = {}) {
     checkError: options.checkError, onCheck: options.onCheck, download: options.download,
     commands: new Map(), executedCommands: [], clients: [], sidebarClients: [], starts: [],
     errors: [], information: [], informationActions: [], warnings: [], warningActions: [], output: [], progress: [],
-    downloads: 0, restarts: 0, stops: 0, compilations: 0, cancelProgress: false,
+    downloads: 0, restarts: 0, stops: 0, cancelProgress: false,
     cleanupCalls: [], cleanupError: options.cleanupError,
     formatterChecks: [], formatterAvailable: options.formatterAvailable ?? true,
     formatterExecutable: options.formatterExecutable ?? path.join(root, 'tools', 'clang-format.exe'),
@@ -172,7 +172,6 @@ async function activateFixture(t, options = {}) {
       activateSidebar: (_context, client) => state.sidebarClients.push(client),
       getActiveVariants: () => ({}), getShaderConfigs: () => ({}),
     },
-    './compile': { compileWorkspace: () => state.compilations++ },
     './shaderConfig': { ShaderConfigProvider: class { refresh() {} } },
   };
   const sandbox = {
@@ -211,8 +210,6 @@ test('activation without a binary offers download even without an open GLSL docu
   assert.ok(state.commands.has('glsld.restartServer'));
   assert.ok(state.commands.has('glsld.addShaderConfig'));
   assert.equal(state.sidebarClients.length, 1);
-  await vscode.commands.executeCommand('glsld.compileWorkspace');
-  assert.equal(state.compilations, 1);
   await state.extension.pushConfiguration();
   state.extension.notifyRemoveConfig('shader.glsl');
 });

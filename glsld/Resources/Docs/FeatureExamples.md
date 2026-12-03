@@ -102,9 +102,3 @@ The document outline lists declarations in the current shader and supports quick
 Manage global and per-file preprocessor macros from the glsld sidebar.
 
 ![Preprocessor macro configuration](https://raw.githubusercontent.com/LBV2012-26/glsld/main/glsld/Resources/ThumbNails/MacroVariant.gif)
-
-## SPIR-V compilation
-
-Configure shader compile groups and build SPIR-V with `glslc` from the glsld sidebar.
-
-![Compile groups](https://raw.githubusercontent.com/LBV2012-26/glsld/main/glsld/Resources/ThumbNails/CompileGroups.png)

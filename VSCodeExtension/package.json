@@ -5,7 +5,7 @@
 	"description": "GLSL language support with diagnostics, hover, completion, go-to-definition, and more",
 	"author": "LBV 2012-26",
 	"publisher": "LBV2012-26",
-	"version": "1.0.1",
+	"version": "1.1.0",
 	"license": "MIT",
 	"repository": {
 		"type": "git",
@@ -166,11 +166,6 @@
 						"type": "string"
 					},
 					"description": "Directories searched for #include <...>. Relative paths and ${workspaceFolder} are resolved against each workspace folder."
-				},
-				"glsld.compileMaxConcurrency": {
-					"type": "number",
-					"default": 0,
-					"description": "Maximum concurrent glslc processes. 0 = auto (CPU core count)."
 				}
 			}
 		},
@@ -204,10 +199,6 @@
 				{
 					"id": "glsld.shaderConfig",
 					"name": "Shader Config"
-				},
-				{
-					"id": "glsld.compileGroups",
-					"name": "Compile Groups"
 				}
 			]
 		},
@@ -225,11 +216,6 @@
 			{
 				"view": "glsld.shaderConfig",
 				"contents": "No shader config overrides yet.\n[Add Config for Current File](command:glsld.addShaderConfig)\nOverride shader stage, version, target env, or SPIR-V version per-file for includes without #version or #pragma shader_stage.",
-				"when": "workbenchState != empty"
-			},
-			{
-				"view": "glsld.compileGroups",
-				"contents": "No compile groups configured.\n[Add Compile Group](command:glsld.addCompileGroup)\nSet an output directory, compiler options and target environment, then use the + action on the group to add files and select their stages. Groups are saved in `.glsld/config.json`.",
 				"when": "workbenchState != empty"
 			}
 		],
@@ -318,50 +304,6 @@
 				"command": "glsld.applyShaderConfigTemplate",
 				"title": "Apply Shader Config Template...",
 				"category": "glsld"
-			},
-			{
-				"command": "glsld.addCompileStages",
-				"title": "Add File to Compile Group",
-				"category": "glsld",
-				"icon": "$(add)"
-			},
-			{
-				"command": "glsld.editCompileStages",
-				"title": "Edit File Stages in Compile Group",
-				"category": "glsld"
-			},
-			{
-				"command": "glsld.removeCompileStages",
-				"title": "Remove File from Compile Group",
-				"category": "glsld"
-			},
-			{
-				"command": "glsld.addCompileGroup",
-				"title": "Add Compile Group",
-				"category": "glsld",
-				"icon": "$(add)"
-			},
-			{
-				"command": "glsld.editCompileGroup",
-				"title": "Edit Compile Group",
-				"category": "glsld"
-			},
-			{
-				"command": "glsld.removeCompileGroup",
-				"title": "Remove Compile Group",
-				"category": "glsld"
-			},
-			{
-				"command": "glsld.refreshCompileGroups",
-				"title": "Refresh Compile Groups",
-				"category": "glsld",
-				"icon": "$(refresh)"
-			},
-			{
-				"command": "glsld.compileWorkspace",
-				"title": "Compile All to SPIR-V",
-				"category": "glsld",
-				"icon": "$(debug-start)"
 			}
 		],
 		"menus": {
@@ -380,21 +322,6 @@
 					"command": "glsld.addShaderConfig",
 					"when": "view == glsld.shaderConfig",
 					"group": "navigation@1"
-				},
-				{
-					"command": "glsld.addCompileGroup",
-					"when": "view == glsld.compileGroups",
-					"group": "navigation@1"
-				},
-				{
-					"command": "glsld.compileWorkspace",
-					"when": "view == glsld.compileGroups",
-					"group": "navigation@2"
-				},
-				{
-					"command": "glsld.refreshCompileGroups",
-					"when": "view == glsld.compileGroups",
-					"group": "navigation@3"
 				},
 				{
 					"command": "glsld.refreshVariants",
@@ -439,27 +366,6 @@
 				{
 					"command": "glsld.removeShaderConfig",
 					"when": "viewItem == fileConfig"
-				},
-				{
-					"command": "glsld.addCompileStages",
-					"when": "viewItem == compileGroup",
-					"group": "inline@1"
-				},
-				{
-					"command": "glsld.editCompileStages",
-					"when": "viewItem == compileGroupFile || viewItem == compileGroupStage"
-				},
-				{
-					"command": "glsld.removeCompileStages",
-					"when": "viewItem == compileGroupFile"
-				},
-				{
-					"command": "glsld.editCompileGroup",
-					"when": "viewItem == compileGroup"
-				},
-				{
-					"command": "glsld.removeCompileGroup",
-					"when": "viewItem == compileGroup"
 				}
 			]
 		},
