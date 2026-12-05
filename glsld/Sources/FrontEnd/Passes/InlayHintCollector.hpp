@@ -23,6 +23,8 @@ namespace glsld {
         const std::vector<InlayHint>& hints() const;
 
     private:
+        void AddHint(InlayHint hint, const SourceLocation* owner = nullptr);
+
         void VisitNamespaceDeclaration(NamespaceDeclarationNode* node) override;
         void VisitFunctionDeclaration(FunctionDeclarationNode* node) override;
         void VisitVariableDeclaration(VariableDeclarationNode* node) override;

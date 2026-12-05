@@ -19,12 +19,15 @@ namespace glsld {
         , document_(document)
     {
         Traverse(document.ast);
-
-        std::erase_if(hints_, [&](const InlayHint& hint) -> bool {
-            return document.macro_expansions.contains(*hint.location);
-        });
-
         CollectMacroArgumentHints(document);
+    }
+
+    void InlayHintCollector::AddHint(InlayHint hint, const SourceLocation* owner) {
+        if (document_.macro_expansions.contains(*hint.location) && (owner == nullptr || *owner == *hint.location)) {
+            return;
+        }
+
+        hints_.push_back(std::move(hint));
     }
 
     const std::vector<InlayHint>& InlayHintCollector::hints() const {
@@ -53,7 +56,7 @@ namespace glsld {
             }
 
             if (!name.empty()) {
-                hints_.push_back({
+                AddHint({
                     .location      = &node->end,
                     .label         = " // namespace " + name,
                     .padding_right = false
@@ -71,7 +74,7 @@ namespace glsld {
 
         const auto func_name = Utils::UnmangleFunctionName(node->declared_symbol->name);
 
-        hints_.push_back({
+        AddHint({
             .location      = &node->body->end,
             .label         = std::format(" // {}", func_name),
             .padding_right = false
@@ -88,7 +91,7 @@ namespace glsld {
         {
             const auto type_name = symbol->type_info.Format(true);
             if (!type_name.empty()) {
-                hints_.push_back({
+                AddHint({
                     .location      = &symbol->location,
                     .label         = ": " + type_name,
                     .offset        = static_cast<int>(symbol->name.size()),
@@ -120,10 +123,10 @@ namespace glsld {
                 label = std::format("[{}]=", i);
             }
 
-            hints_.push_back({
+            AddHint({
                 .location = &node->elements[i]->begin,
                 .label    = std::move(label)
-            });
+            }, &node->begin);
         }
 
         AstVisitor::VisitInitializerListExpression(node);
@@ -176,10 +179,10 @@ namespace glsld {
                         }
                     }
 
-                    hints_.push_back({
+                    AddHint({
                         .location = &argv->begin,
                         .label    = label + ":"
-                    });
+                    }, &node->begin);
                 }
             }
         } else if (symbol != nullptr && symbol->kind == SymbolKind::kStruct) {
@@ -193,10 +196,10 @@ namespace glsld {
                     continue;
                 }
 
-                hints_.push_back({
+                AddHint({
                     .location = &argv->begin,
                     .label    = field->name + ":"
-                });
+                }, &node->begin);
             }
         }
 
