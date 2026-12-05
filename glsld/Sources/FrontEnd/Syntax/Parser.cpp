@@ -2073,6 +2073,18 @@ namespace glsld {
             return expr_node;
         }
 
+        if (token.type == TokenType::kSpirvIntrinsic) {
+            const auto kind = ResolveSpirvIntrinsicKind(token.text);
+
+            if (kind == SpirvIntrinsicKind::kTypeOverride || kind == SpirvIntrinsicKind::kQualifier) {
+                auto* node      = MakeNode<SpirvExpressionNode>(current_scope());
+                node->begin     = token.location;
+                node->type_spec = ParseTypeSpec(TypeParseContext::kTypeId);
+                node->end       = GetPreviousTokenEnd();
+                return node;
+            }
+        }
+
         switch (token.type) {
         // 字面量
         case TokenType::kNumberLiteral:

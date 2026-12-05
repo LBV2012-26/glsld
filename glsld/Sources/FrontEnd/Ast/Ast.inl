@@ -117,6 +117,10 @@ namespace glsld {
         return AstNodeKind::kTernaryExpression;
     }
 
+    inline AstNodeKind SpirvExpressionNode::kind() const {
+        return AstNodeKind::kSpirvExpression;
+    }
+
     inline AstNodeKind CallExpressionNode::kind() const {
         return AstNodeKind::kCallExpression;
     }

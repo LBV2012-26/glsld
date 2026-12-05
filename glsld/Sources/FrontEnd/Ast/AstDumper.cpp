@@ -526,6 +526,11 @@ namespace glsld {
         --indent_level_;
     }
 
+    void AstDumper::VisitSpirvExpression(SpirvExpressionNode* node) {
+        PrintIndent();
+        std::println("SpirvExpression {}: {}", FormatRange(node), TypeToString(node->type_spec));
+    }
+
     void AstDumper::VisitCallExpression(CallExpressionNode* node) {
         PrintIndent();
         std::println("CallExpression {}", FormatRange(node));

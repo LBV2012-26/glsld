@@ -165,6 +165,9 @@ namespace glsld {
         case AstNodeKind::kTernaryExpression:
             VisitTernaryExpression(static_cast<TernaryExpressionNode*>(node));
             break;
+        case AstNodeKind::kSpirvExpression:
+            VisitSpirvExpression(static_cast<SpirvExpressionNode*>(node));
+            break;
         case AstNodeKind::kCallExpression:
             VisitCallExpression(static_cast<CallExpressionNode*>(node));
             break;
@@ -481,6 +484,10 @@ namespace glsld {
         if (node->false_expr != nullptr) {
             Traverse(node->false_expr);
         }
+    }
+
+    void AstVisitor::VisitSpirvExpression(SpirvExpressionNode* node) {
+        TraverseTypeSpec(node->type_spec);
     }
 
     void AstVisitor::VisitCallExpression(CallExpressionNode* node) {

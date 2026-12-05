@@ -1024,6 +1024,24 @@ namespace glsld {
         }
     }
 
+    void TypeResolver::VisitSpirvExpression(SpirvExpressionNode* node) {
+        TraverseTypeSpec(node->type_spec);
+
+        if (node->type_spec.spirv_type == nullptr) {
+            return; // 只有限定符，本身不提供目标类型，如 nonuniformEXT
+        }
+
+        node->evaluated_type = ExtractTypeInfo(node->type_spec, node->located_scope);
+
+        // 类型身份使用 spirv_signature，显示名称恢复为扩展宏名。
+        const auto location = node->type_spec.spirv_type->keyword.location;
+        const auto trace    = document_.macro_traces.find(location);
+
+        if (node->evaluated_type.is_valid() && trace != document_.macro_traces.end()) {
+            node->evaluated_type.typename_token.text = trace->second.text;
+        }
+    }
+
     void TypeResolver::VisitCallExpression(CallExpressionNode* node) {
         std::vector<TypeInfo> call_arg_types;
         for (auto* argv : node->args) {
@@ -1041,6 +1059,18 @@ namespace glsld {
         }
 
         Traverse(node->callee);
+
+        if (node->callee->kind() == AstNodeKind::kSpirvExpression) {
+            const auto* callee = static_cast<const SpirvExpressionNode*>(node->callee);
+
+            if (callee->type_spec.spirv_type != nullptr) {
+                node->evaluated_type = callee->evaluated_type;
+            } else if (node->args.size() == 1 && node->args.front() != nullptr) {
+                node->evaluated_type = node->args.front()->evaluated_type;
+            }
+
+            return;
+        }
 
         ExpressionNode* current_base = node->callee;
         std::vector<std::optional<std::uint64_t>> dimensions;

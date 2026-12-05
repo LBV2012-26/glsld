@@ -2281,6 +2281,23 @@ namespace glsld {
             return;
         }
 
+        if (node->callee->kind() == AstNodeKind::kSpirvExpression) {
+            const auto* callee = static_cast<const SpirvExpressionNode*>(node->callee);
+            if (callee->type_spec.spirv_type != nullptr || node->args.size() != 1 || node->args.front() == nullptr) {
+                is_valid_ = false;
+                return;
+            }
+
+            auto value = Evaluate(node->args.front()); // nonuniformEXT(index)
+            if (!value.has_value()) {
+                is_valid_ = false;
+                return;
+            }
+
+            current_value_ = std::move(*value);
+            return;
+        }
+
         if (node->callee->kind() != AstNodeKind::kVariableExpression &&
             node->callee->kind() != AstNodeKind::kIndexExpression)
         {

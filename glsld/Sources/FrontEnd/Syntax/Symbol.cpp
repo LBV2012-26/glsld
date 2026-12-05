@@ -133,7 +133,7 @@ namespace glsld {
                 if (!is_core || !is_other_core || type_desc != other.type_desc) {
                     return false;
                 }
-            } else if (typename_token.type != other.typename_token.type || typename_token.text != other.typename_token.text) {
+            } else if (!spirv_signature.has_value() && (typename_token.type != other.typename_token.type || typename_token.text != other.typename_token.text)) {
                 return false;
             }
         }

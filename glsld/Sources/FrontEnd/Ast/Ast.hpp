@@ -91,6 +91,7 @@ namespace glsld {
         kBinaryExpression,
         kUnaryExpression,
         kTernaryExpression,
+        kSpirvExpression,
         kCallExpression,
         kIndexExpression,
         kVariableExpression,    // 变量引用
@@ -327,6 +328,13 @@ namespace glsld {
         ExpressionNode* condition{ nullptr };
         ExpressionNode* true_expr{ nullptr };
         ExpressionNode* false_expr{ nullptr };
+
+        using ExpressionNode::ExpressionNode;
+        AstNodeKind kind() const override;
+    };
+
+    struct SpirvExpressionNode final : public ExpressionNode {
+        TypeSpec type_spec{ arena };
 
         using ExpressionNode::ExpressionNode;
         AstNodeKind kind() const override;
