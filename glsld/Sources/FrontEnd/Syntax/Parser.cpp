@@ -2598,9 +2598,9 @@ namespace glsld {
             node->else_branch = ParseStatement();
         }
 
-        if (node->else_branch != nullptr) {
+        if (node->else_branch != nullptr && node->else_branch->kind() != AstNodeKind::kNullStatement) {
             node->end = node->else_branch->end;
-        } else if (node->then_branch != nullptr) {
+        } else if (node->then_branch != nullptr && node->then_branch->kind() != AstNodeKind::kNullStatement) {
             node->end = node->then_branch->end;
         }
 
