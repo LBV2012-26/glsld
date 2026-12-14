@@ -97,7 +97,13 @@ namespace glsld {
             if (node->qualifier_scope) {
                 found = node->qualifier_scope.Lookup(node->name);
             } else {
-                found = document_.LookupUnqualified(scope, node->name);
+                if (node->node_type == VariableExpressionNode::NodeType::kFunctionCallee) {
+                    found = document_.LookupUnqualified(scope, node->name, true);
+                }
+
+                if (std::holds_alternative<std::monostate>(found)) {
+                    found = document_.LookupUnqualified(scope, node->name);
+                }
             }
 
             node->linked_symbols = document_.ReferenceSymbol(found);

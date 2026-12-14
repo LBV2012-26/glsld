@@ -132,7 +132,7 @@ namespace glsld {
         NamespaceInfo* FindNamespace(const SymbolInfo* symbol);
         const NamespaceInfo* FindNamespace(const SymbolInfo* symbol) const;
         NamespaceInfo* NamespaceForDeclaration(const Scope* scope);
-        SymbolReference LookupUnqualified(const Scope* scope, std::string_view name) const;
+        SymbolReference LookupUnqualified(const Scope* scope, std::string_view name, bool functions_only = false) const;
         bool RegisterNamespaceMember(const SymbolInfo* symbol, std::string_view name);
 
         QualifiedScope GetQualifiedScope(const SymbolInfo* symbol) const;

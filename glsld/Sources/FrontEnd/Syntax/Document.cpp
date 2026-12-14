@@ -153,12 +153,25 @@ namespace glsld {
         return nullptr;
     }
 
-    SymbolReference Document::LookupUnqualified(const Scope* scope, std::string_view name) const {
+    SymbolReference Document::LookupUnqualified(const Scope* scope, std::string_view name, bool functions_only) const {
+        auto Accept = [functions_only](const SymbolReference& found) -> bool {
+            if (!functions_only) {
+                return !std::holds_alternative<std::monostate>(found);
+            }
+
+            if (const auto* single = std::get_if<const SymbolInfo*>(&found)) {
+                return *single != nullptr && ((*single)->kind == SymbolKind::kFunctionDecl || (*single)->kind == SymbolKind::kFunctionImpl);
+            }
+
+            const auto* list = std::get_if<SymbolList>(&found);
+            return list != nullptr && !list->empty();
+        };
+
         for (auto* current = scope; current != nullptr; current = current->parent()) {
             if (const auto* space = FindNamespace(current)) {
                 for (auto* owner = space; owner != nullptr; owner = owner->parent) {
                     auto found = owner->Lookup(name);
-                    if (!std::holds_alternative<std::monostate>(found)) {
+                    if (Accept(found)) {
                         return found;
                     }
                 }
@@ -167,21 +180,21 @@ namespace glsld {
             }
 
             if (const auto* symbol = current->FindSymbolInCurrentScope(name)) {
-                return symbol;
+                if (Accept(symbol)) {
+                    return symbol;
+                }
             }
         }
 
         SymbolList functions;
         for (const auto& builtin : builtins) {
-            auto found = builtin->LookupUnqualified(builtin->symbols.root_scope(), name);
+            auto found = builtin->LookupUnqualified(builtin->symbols.root_scope(), name, functions_only);
             if (const auto* single = std::get_if<const SymbolInfo*>(&found)) {
                 if (*single == nullptr) {
                     continue;
                 }
 
-                if ((*single)->kind != SymbolKind::kFunctionDecl &&
-                    (*single)->kind != SymbolKind::kFunctionImpl)
-                {
+                if ((*single)->kind != SymbolKind::kFunctionDecl && (*single)->kind != SymbolKind::kFunctionImpl) {
                     return *single;
                 }
 
