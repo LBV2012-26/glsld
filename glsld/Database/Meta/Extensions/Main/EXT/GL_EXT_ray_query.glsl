@@ -11,7 +11,7 @@ const uint gl_RayQueryCandidateIntersectionTriangleEXT  = 0U;
 const uint gl_RayQueryCandidateIntersectionAABBEXT      = 1U;
 
 spirv_instruction(extensions = ["SPV_KHR_ray_query"], capabilities = [4471,4478], id = 4473)
-void rayQueryInitializeEXT(spirv_by_reference rayQueryEXT _RayQuery, accelerationStructureEXT _TopLevel, uint _TayFlags, uint _CullMask, vec3 _Origin, float _Tmin, vec3 _Direction, float _Tmax);
+void rayQueryInitializeEXT(spirv_by_reference rayQueryEXT _RayQuery, accelerationStructureEXT _TopLevel, uint _RayFlags, uint _CullMask, vec3 _Origin, float _Tmin, vec3 _Direction, float _Tmax);
 
 spirv_instruction(extensions = ["SPV_KHR_ray_query"], capabilities = [4472], id = 4477)
 bool rayQueryProceedEXT(spirv_by_reference rayQueryEXT _RayQuery);
