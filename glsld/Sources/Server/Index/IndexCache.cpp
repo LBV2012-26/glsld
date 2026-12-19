@@ -180,7 +180,10 @@ namespace glsld::IndexCache {
             }
 
             try {
-                const auto json = nlohmann::json::from_msgpack(*binary);
+                const std::string_view bytes{
+                    reinterpret_cast<const char*>(binary->data()), binary->size()
+                };
+                const auto json = nlohmann::json::from_msgpack(bytes);
 
                 if (json.at("schemaVersion").get<std::uint32_t>() != kSchemaVersion ||
                     json.at("cacheKey").get<std::string_view>() != expected_cache_key) {

@@ -85,6 +85,7 @@ namespace glsld {
 
         enum class TypeParseContext {
             kDeclarationPrefix,
+            kParameterDeclaration,
             kTypeId
         };
 

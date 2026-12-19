@@ -611,7 +611,7 @@ namespace glsld {
                 continue;
             }
 
-            auto type_spec  = ParseTypeSpec();
+            auto type_spec  = ParseTypeSpec(TypeParseContext::kParameterDeclaration);
             auto* node      = MakeNode<VariableDeclarationNode>(current_scope());
             node->begin     = type_spec.begin_location();
             node->type_spec = std::move(type_spec);
@@ -688,10 +688,16 @@ namespace glsld {
                 break;
             }
 
-            if (token.type == TokenType::kPrimitive && TryParseLayoutQualifier(type_spec))
+            if (token.type == TokenType::kPrimitive && TryParseLayoutQualifier(type_spec)) {
                 continue;
-            if (token.type == TokenType::kSpirvIntrinsic && TryParseSpirvIntrinsics(type_spec))
+            }
+
+            if (token.type == TokenType::kSpirvIntrinsic && TryParseSpirvIntrinsics(type_spec)) {
+                if (context == TypeParseContext::kParameterDeclaration && type_spec.spirv_type != nullptr) {
+                    break;
+                }
                 continue;
+            }
 
             if (token.type == TokenType::kPrimitive || token.type == TokenType::kBuiltInType) {
                 // (in, out, uniform, const, struct, ...)
@@ -705,10 +711,19 @@ namespace glsld {
 
                 if (token.text == "_Func" && MatchAndConsume(TokenType::kLessThan)) {
                     type_spec.function_type = ParseFunctionTypeSpec();
+                    if (context == TypeParseContext::kParameterDeclaration) {
+                        break;
+                    }
                     continue;
                 }
 
                 ParseTemplateArguments();
+                if (context == TypeParseContext::kParameterDeclaration) {
+                    const auto subtype = MetadataManager::GetInstance().GetLexicalSubtype(token.text);
+                    if (token.type == TokenType::kBuiltInType || (subtype.has_value() && *subtype == "Primitives.Types")) {
+                        break;
+                    }
+                }
                 continue;
             }
 
@@ -754,6 +769,9 @@ namespace glsld {
 
                 ConsumeToken(name->token_count);
                 ParseTemplateArguments();
+                if (context == TypeParseContext::kParameterDeclaration) {
+                    break;
+                }
                 continue;
             }
 
